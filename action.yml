@@ -1,0 +1,162 @@
+name: "TwoClock Regression Gate"
+description: "Stateful 2x2 regression gate with Two-Clock graders for tool-calling AI agents."
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  base:
+    description: "Base target ID, prompt path, custom adapter path, or saved baseline.json"
+    required: false
+    default: ""
+  candidate:
+    description: "Candidate target ID, prompt path, or custom adapter path"
+    required: false
+    default: ""
+  config:
+    description: "Optional explicit path to twoclock.config.ts"
+    required: false
+    default: ""
+  trials:
+    description: "Trials per scenario (pass^k)"
+    required: false
+    default: "3"
+  budget-usd:
+    description: "Hard USD spending cap across target + aux models"
+    required: false
+    default: "5"
+  lang:
+    description: "Report and PR comment language: en | zh"
+    required: false
+    default: "en"
+  suite:
+    description: "Built-in demo suite when demo=true: reschedule-async | refund-guard"
+    required: false
+    default: "reschedule-async"
+  demo:
+    description: "Run built-in zero-key preset demo"
+    required: false
+    default: "false"
+  out:
+    description: "Artifact output directory"
+    required: false
+    default: ".twoclock/runs/ci"
+  post-comment:
+    description: "Create or update a sticky PR comment with the 2x2 matrix"
+    required: false
+    default: "true"
+  github-token:
+    description: "GitHub token for posting sticky PR comments"
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  verdict:
+    description: "PASSED | BLOCKED | ERROR"
+    value: ${{ steps.run-gate.outputs.verdict }}
+  exit-code:
+    description: "Deterministic CLI exit code (0, 1, or 2)"
+    value: ${{ steps.run-gate.outputs.exit_code }}
+  summary-path:
+    description: "Path to summary.json"
+    value: ${{ inputs.out }}/summary.json
+  report-path:
+    description: "Path to single-file report.html"
+    value: ${{ inputs.out }}/report.html
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run TwoClock diff
+      id: run-gate
+      shell: bash
+      env:
+        TC_BASE: ${{ inputs.base }}
+        TC_CANDIDATE: ${{ inputs.candidate }}
+        TC_CONFIG: ${{ inputs.config }}
+        TC_TRIALS: ${{ inputs.trials }}
+        TC_BUDGET: ${{ inputs.budget-usd }}
+        TC_LANG: ${{ inputs.lang }}
+        TC_SUITE: ${{ inputs.suite }}
+        TC_DEMO: ${{ inputs.demo }}
+        TC_OUT: ${{ inputs.out }}
+      run: |
+        set +e
+        ARGS=(diff --trials "$TC_TRIALS" --lang "$TC_LANG" --out "$TC_OUT")
+        if [ -n "$TC_BUDGET" ]; then ARGS+=(--budget-usd "$TC_BUDGET"); fi
+        if [ -n "$TC_CONFIG" ]; then ARGS+=(--config "$TC_CONFIG"); fi
+        if [ "$TC_DEMO" = "true" ]; then
+          ARGS+=(--demo --suite "$TC_SUITE")
+        else
+          if [ -n "$TC_BASE" ]; then ARGS+=(--base "$TC_BASE"); fi
+          if [ -n "$TC_CANDIDATE" ]; then ARGS+=(--candidate "$TC_CANDIDATE"); fi
+        fi
+
+        if [ -f "${{ github.action_path }}/dist/cli.js" ]; then
+          node "${{ github.action_path }}/dist/cli.js" "${ARGS[@]}"
+        else
+          npx --yes twoclock "${ARGS[@]}"
+        fi
+        CODE=$?
+
+        VERDICT="ERROR"
+        if [ -f "$TC_OUT/summary.json" ]; then
+          VERDICT=$(node -e 'const fs=require("fs"); const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log(s.verdict || "ERROR");' "$TC_OUT/summary.json")
+        fi
+        echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+        echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Upload TwoClock report artifact
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: twoclock-report
+        path: |
+          ${{ inputs.out }}/report.html
+          ${{ inputs.out }}/summary.json
+          ${{ inputs.out }}/pr-comment.md
+        if-no-files-found: ignore
+
+    - name: Post or update sticky PR comment
+      if: always() && inputs.post-comment == 'true' && github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const fs = require("fs");
+          const commentPath = `${process.env.TC_OUT}/pr-comment.md`;
+          if (!fs.existsSync(commentPath)) return;
+          const body = fs.readFileSync(commentPath, "utf8");
+          const marker = "<!-- twoclock-pr-comment -->";
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner,
+            repo,
+            issue_number,
+          });
+          const existing = comments.find((c) => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({
+              owner,
+              repo,
+              comment_id: existing.id,
+              body,
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body,
+            });
+          }
+      env:
+        TC_OUT: ${{ inputs.out }}
+
+    - name: Enforce TwoClock gate exit code
+      shell: bash
+      env:
+        TC_EXIT_CODE: ${{ steps.run-gate.outputs.exit_code }}
+      run: exit "${TC_EXIT_CODE:-2}"
