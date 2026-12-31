@@ -9,6 +9,7 @@ import {
   resolveTargetReference,
   sanitizeForPersistence,
 } from "../core/config.js";
+import { importTraceFileToScenario, type TraceFormat } from "../core/importer.js";
 import { renderPrCommentMarkdown } from "../core/matrix.js";
 import { runDiffSuite, runTargetSuite } from "../core/runner.js";
 import type {
@@ -144,7 +145,7 @@ jobs:
         with:
           node-version: "22"
       # Replace @v0.1.0 with a pinned commit SHA in production
-      - uses: Ulanxx/twoclock@v0.1.0
+      - uses: Ulanxx/twoclock@v0.2.0
         with:
           base: demo-base
           candidate: demo-candidate
@@ -234,7 +235,7 @@ export function createCliProgram(): Command {
   program
     .name("twoclock")
     .description("Stateful 2x2 regression gate with Two-Clock graders for tool-calling AI agents.")
-    .version("0.1.1");
+    .version("0.2.0");
 
   program
     .command("init")
@@ -635,6 +636,51 @@ export function createCliProgram(): Command {
         writeRunArtifacts(path.resolve(cwd, opts.out), replayed);
         console.log(formatDiffTerminal(replayed, opts.out));
         process.exitCode = replayed.exitCode;
+      } catch (err) {
+        console.error(pc.red(`Error: ${err instanceof Error ? err.message : String(err)}`));
+        process.exitCode = 2;
+      }
+    });
+
+  program
+    .command("import <traceFile>")
+    .description("Convert a Langfuse, OpenTelemetry, or JSONL production incident trace into a TwoClock TS scenario")
+    .option("--from <format>", "Input format: auto | langfuse | otel | jsonl", "auto")
+    .option("--id <caseId>", "Override generated scenario ID")
+    .option("--out <path>", "Output .scenario.ts path or directory", "scenarios")
+    .option("--lang <lang>", "Clock 1 grader language: en | zh", "en")
+    .option("--no-redact", "Disable automatic email/phone/secret PII redaction")
+    .action((traceFile: string, opts) => {
+      try {
+        const format = (["auto", "langfuse", "otel", "jsonl"].includes(opts.from)
+          ? opts.from
+          : "auto") as TraceFormat;
+        const lang = normalizeLang(opts.lang);
+        const res = importTraceFileToScenario({
+          inputPath: traceFile,
+          outPath: opts.out,
+          format,
+          idOverride: opts.id,
+          lang,
+          redact: opts.redact !== false,
+          cwd: process.cwd(),
+        });
+
+        console.log(
+          pc.green(
+            lang === "zh"
+              ? `已从 ${res.trace.sourceFormat} 轨迹生成回归场景：${res.outputPath}`
+              : `Imported ${res.trace.sourceFormat} trace into scenario: ${res.outputPath}`,
+          ),
+        );
+        console.log(
+          pc.dim(
+            lang === "zh"
+              ? `提取结果：${res.trace.userTurns.length} 轮用户输入 · ${res.trace.toolCalls.length} 次工具调用${res.trace.detectedPrematureQuote ? ` · 检出疑似无据承诺「${res.trace.detectedPrematureQuote}」` : ""}`
+              : `Extracted: ${res.trace.userTurns.length} user turn(s) · ${res.trace.toolCalls.length} tool call(s)${res.trace.detectedPrematureQuote ? ` · premature quote detected: "${res.trace.detectedPrematureQuote}"` : ""}`,
+          ),
+        );
+        process.exitCode = 0;
       } catch (err) {
         console.error(pc.red(`Error: ${err instanceof Error ? err.message : String(err)}`));
         process.exitCode = 2;

@@ -1,6 +1,6 @@
 {
   "name": "twoclock",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Stateful 2x2 regression gate with Two-Clock graders for tool-calling AI agents.",
   "keywords": [
     "ai-agent",
@@ -15,7 +15,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Ulanxx/twoclock.git"
+    "url": "git+https://github.com/Ulanxx/twoclock.git"
   },
   "homepage": "https://github.com/Ulanxx/twoclock#readme",
   "bugs": {
@@ -26,7 +26,7 @@
     "node": ">=22.0.0"
   },
   "bin": {
-    "twoclock": "./dist/cli.js"
+    "twoclock": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

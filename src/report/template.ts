@@ -903,8 +903,9 @@ export const REPORT_SCRIPT = `
 
     var toolDiffHtml = "";
     if (DATA.kind === "diff" && DATA.toolDiffs && DATA.toolDiffs.length > 0) {
+      var toolNames = DATA.toolDiffs.map(function (d) { return d.tool + " (" + d.change + ")"; }).join(", ");
       toolDiffHtml =
-        '<details class="tool-diffs" open><summary>⚑ ' + esc(t("toolDiffs")) + " (" + DATA.toolDiffs.length + ")</summary>" +
+        '<details class="tool-diffs"><summary>⚑ ' + esc(t("toolDiffs")) + " (" + DATA.toolDiffs.length + "): " + esc(toolNames) + "</summary>" +
         DATA.toolDiffs.map(function (d) {
           return (
             '<div class="tool-diff-grid">' +

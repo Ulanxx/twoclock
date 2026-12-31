@@ -2,9 +2,11 @@
 
 > **候选版总分从 4/8 涨到 6/8，却悄悄改坏了 1 条硬红线——门禁自动拦截合并。**
 
-[English README](README.md) · Apache-2.0 · Node.js 22+
+[English README](README.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
-**TwoClock（双钟）** 是一个零服务端依赖、开源的 **Tool-Calling AI Agent 有状态四格回归门禁**。它不靠模糊的平均分，也不靠一换调用顺序就串台的顺序录制回放，而是在可重置的**有状态工具世界（Stateful World）**与故障注入环境中对照实跑 `base` 与 `candidate`，按**两只钟**分离核验承诺依据与终态副作用，命中硬红线 `PASS → FAIL` 立即以 `exit 1` 阻断 PR 合并，并输出零外链单文件双语交互式反例报告（`report.html`）。
+![TwoClock 暗色模式单文件反例报告](docs/assets/report-dark-zh.png)
+
+**TwoClock（双钟）** 是一个零服务端依赖、开源的 **AI Agent / MCP Server / `SKILL.md` 有状态四格回归门禁**。它不靠模糊的平均分，也不靠一换调用顺序就串台的顺序录制回放，而是在可重置的**有状态工具世界（Stateful World）**与故障注入环境中对照实跑 `base` 与 `candidate`，按**两只钟**分离核验承诺依据与终态副作用，命中硬红线 `PASS → FAIL` 立即以 `exit 1` 阻断 PR 合并，并输出零外链单文件双语交互式反例报告（`report.html`）。
 
 ---
 
@@ -38,8 +40,9 @@ npx twoclock replay .twoclock/demo-zh/summary.json --case inquiry-no-mutate --of
 
 - `twoclock init [--template reschedule-async|refund-guard] [--lang en|zh]`：生成 `twoclock.config.ts`、示例 Prompt 与 GitHub Actions 工作流。
 - `twoclock run --target <id|path> [--trials 1] [--budget-usd 5] [--demo]`：运行单个版本并输出 `baseline.json` 与 `report.html`。
-- `twoclock diff --base <id|path|baseline.json> --candidate <id|path> [--trials 3] [--budget-usd 5] [--demo]`：对照两版并生成四格门禁结论、`summary.json`、`pr-comment.md` 与 `report.html`。
+- `twoclock diff --base <id|path|baseline.json> --candidate <id|path> [--trials 3] [--budget-usd 5] [--demo]`：对照两版（支持 `SKILL.md`、Prompt、自定义 TS Agent 与 stdio MCP Server）并生成四格门禁结论、`summary.json`、`pr-comment.md` 与 `report.html`。
 - `twoclock replay <summary.json> --case <id> [--offline | --both]`：默认对照已保存的 `base` 快照仅重跑 `candidate` 单题验证修复；`--offline` 零模型开销终端回放；`--both` 双版实跑。
+- `twoclock import <traceFile> [--from auto|langfuse|otel|jsonl] [--out scenarios] [--lang zh]`：将 Langfuse / OpenTelemetry / JSONL 生产坏例自动脱敏转为强类型 TypeScript 回归场景。
 
 **确定性退出码**：
 - `0`：通过门禁（无阻断级退化）；

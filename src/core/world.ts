@@ -296,6 +296,21 @@ export function createWorldRuntime<TState extends JsonObject>(options: {
 
   const runtime: ToolRuntime = {
     definitions,
+    recordExternalCall(entry) {
+      events.push({
+        index: events.length,
+        turnIndex: currentTurn,
+        timestamp: new Date().toISOString(),
+        tool: entry.tool,
+        rawArgs: entry.rawArgs,
+        ok: entry.ok,
+        mutates: Boolean(entry.mutates),
+        output: entry.output !== undefined ? deepClone(entry.output) : undefined,
+        error: entry.error,
+        patch: [],
+        durationMs: entry.durationMs,
+      });
+    },
     async invoke(name: string, rawArgs: unknown): Promise<ToolInvokeResult> {
       const startedAt = Date.now();
       const index = events.length;

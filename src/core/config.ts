@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
 import { createAnthropicAdapter } from "../adapters/anthropic.js";
 import { loadCustomAdapter } from "../adapters/custom.js";
+import { createMcpAdapter } from "../adapters/mcp.js";
 import { createOpenAiCompatAdapter } from "../adapters/openai-compat.js";
 import type {
   DiffSummary,
@@ -127,6 +128,21 @@ export async function instantiateTargetConfig(
       modulePath: cfg.modulePath,
       exportName: cfg.exportName,
       options: cfg.options,
+      toolOverrides: cfg.toolOverrides,
+      cwd,
+    });
+  }
+  if (cfg.kind === "mcp") {
+    return createMcpAdapter({
+      id,
+      command: cfg.command,
+      args: cfg.args,
+      env: cfg.env,
+      llm: cfg.llm,
+      skillFile: cfg.skillFile,
+      promptFile: cfg.promptFile,
+      systemPrompt: cfg.systemPrompt,
+      preferWorldSandbox: cfg.preferWorldSandbox,
       toolOverrides: cfg.toolOverrides,
       cwd,
     });

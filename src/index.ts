@@ -1,3 +1,4 @@
+export { z } from "zod";
 export { createAnthropicAdapter } from "./adapters/anthropic.js";
 export { loadCustomAdapter, type CustomTurnFn } from "./adapters/custom.js";
 export { createDemoAdapter } from "./adapters/demo.js";
@@ -7,8 +8,18 @@ export {
   ProviderApiError,
   TrialTimeoutError,
 } from "./adapters/http-retry.js";
+export { createMcpAdapter, McpStdioClient, type McpAdapterOptions } from "./adapters/mcp.js";
 export { createOpenAiCompatAdapter } from "./adapters/openai-compat.js";
+export { loadPromptOrSkillFile, parseSkillMarkdown } from "./adapters/skill-loader.js";
 export { defineConfig, loadTwoClockConfig, resolveTargetReference, sanitizeForPersistence } from "./core/config.js";
+export {
+  importTraceFileToScenario,
+  parseProductionTrace,
+  redactPiiText,
+  renderImportedScenarioTs,
+  type NormalizedImportedTrace,
+  type TraceFormat,
+} from "./core/importer.js";
 export {
   allowedMutationPaths,
   expectWorldState,

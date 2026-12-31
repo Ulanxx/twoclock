@@ -2,6 +2,14 @@
 
 All notable changes to **TwoClock** are documented in this file.
 
+## [0.2.0] - 2026-12-31
+
+### Added
+- **Stdio MCP Adapter & `SKILL.md` Support** (`createMcpAdapter`, `McpStdioClient`, `parseSkillMarkdown`): connect directly to stdio MCP servers over JSON-RPC 2.0, intercept protected write tools inside TwoClock's stateful world while recording live MCP read calls in the timeline, and diff Claude Code / Agent `SKILL.md` files with YAML frontmatter parsing.
+- **Production Incident Importer (`twoclock import`)**: convert Langfuse JSON, OpenTelemetry GenAI spans, or JSONL traces into PII-redacted, strongly-typed `.scenario.ts` regression guards (with `z` re-exported from `twoclock` for zero extra dependencies).
+- **Dark-Mode Retina Product Screenshots** embedded in both English and Chinese READMEs, with collapsed 1-line tool-diff summary bar so the Two-Clock audit appears cleanly above the fold.
+- **GitHub Actions npm OIDC Publish Workflow** (`.github/workflows/publish.yml`) supporting Trusted Publishing (`--provenance`).
+
 ## [0.1.1] - 2026-12-31
 
 ### Fixed

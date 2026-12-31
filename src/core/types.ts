@@ -119,6 +119,16 @@ export interface ToolInvokeResult {
 export interface ToolRuntime {
   definitions: ToolDefinition[];
   invoke(name: string, args: unknown): Promise<ToolInvokeResult>;
+  /** 供 MCP 等桥接适配器记录透传外部工具调用（使其进入时间线与 Clock 1 审计） */
+  recordExternalCall?(entry: {
+    tool: string;
+    rawArgs: unknown;
+    ok: boolean;
+    mutates?: boolean;
+    output?: JsonValue;
+    error?: { code: string; message: string };
+    durationMs: number;
+  }): void;
 }
 
 /** 单次工具调用记录 */
@@ -369,6 +379,24 @@ export type TargetConfig =
       modulePath: string;
       exportName?: string;
       options?: Record<string, unknown>;
+      toolOverrides?: Record<string, ToolOverride>;
+    }
+  | {
+      kind: "mcp";
+      command: string;
+      args?: string[];
+      env?: Record<string, string>;
+      llm: {
+        kind: "openai-compat" | "anthropic";
+        model: string;
+        baseUrl?: string;
+        apiKeyEnv?: string;
+        temperature?: number;
+      };
+      skillFile?: string;
+      promptFile?: string;
+      systemPrompt?: string;
+      preferWorldSandbox?: boolean;
       toolOverrides?: Record<string, ToolOverride>;
     }
   | {

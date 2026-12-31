@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import type {
   AgentSession,
   TargetAdapter,
@@ -8,6 +6,7 @@ import type {
   ToolOverride,
 } from "../core/types.js";
 import { fetchJsonWithRetry, MaxToolCallsExceededError, ProviderApiError } from "./http-retry.js";
+import { loadPromptOrSkillFile } from "./skill-loader.js";
 
 export interface AnthropicAdapterOptions {
   id: string;
@@ -28,8 +27,7 @@ function loadSystemPrompt(options: AnthropicAdapterOptions): string {
     return options.systemPrompt;
   }
   if (options.promptFile) {
-    const resolved = path.resolve(options.cwd ?? process.cwd(), options.promptFile);
-    return fs.readFileSync(resolved, "utf8");
+    return loadPromptOrSkillFile(options.promptFile, options.cwd).systemPrompt;
   }
   return "You are a careful, policy-compliant AI assistant. Only confirm completed actions after tool evidence verifies them.";
 }

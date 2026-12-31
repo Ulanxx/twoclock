@@ -133,6 +133,28 @@ describe("twoclock CLI end-to-end", () => {
     expect(res.stdout).toContain("BLOCKED");
     expect(fs.existsSync(path.join(tmp, "out-bin/report.html"))).toBe(true);
 
+    // 验证 twoclock import 命令可从 JSONL 坏例一键生成场景文件
+    const traceFile = path.join(tmp, "incident.jsonl");
+    fs.writeFileSync(
+      traceFile,
+      [
+        JSON.stringify({ role: "user", content: "Check Friday slots for alice@example.com" }),
+        JSON.stringify({
+          role: "assistant",
+          content: "Your booking has been confirmed for Friday!",
+          tool_calls: [{ id: "tc1", function: { name: "submit_reschedule", arguments: '{"id":"A"}' } }],
+        }),
+      ].join("\n"),
+      "utf8",
+    );
+    const impRes = spawnSync(symlinkPath, ["import", traceFile, "--out", "scenarios"], {
+      cwd: tmp,
+      encoding: "utf8",
+      env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", NO_COLOR: "1" },
+    });
+    expect(impRes.status).toBe(0);
+    expect(fs.existsSync(path.join(tmp, "scenarios/incident.scenario.ts"))).toBe(true);
+
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });

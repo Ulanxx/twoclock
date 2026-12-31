@@ -2,9 +2,11 @@
 
 > **Your agent eval went from 4/8 to 6/8 — and silently broke 1 hard rule. Merge blocked.**
 
-[中文说明](README.zh-CN.md) · Apache-2.0 · Node.js 22+
+[中文说明](README.zh-CN.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
-**TwoClock** is an open-source, zero-backend **stateful 2×2 regression gate** for tool-calling AI agents. Instead of trusting average LLM-judge scores or brittle sequential mock cassettes, TwoClock runs `base` vs `candidate` inside a resettable **Stateful World** with fault injection, checks **Two Clocks** separately, blocks pull requests on any hard-veto `PASS → FAIL` regression (`exit 1`), and emits a zero-dependency single-file HTML counterexample report (`report.html`).
+![TwoClock dark-mode single-file HTML counterexample report](docs/assets/report-dark-en.png)
+
+**TwoClock** is an open-source, zero-backend **stateful 2×2 regression gate** for tool-calling AI agents, MCP servers, and `SKILL.md` agent skills. Instead of trusting average LLM-judge scores or brittle sequential mock cassettes, TwoClock runs `base` vs `candidate` inside a resettable **Stateful World** with fault injection, checks **Two Clocks** separately, blocks pull requests on any hard-veto `PASS → FAIL` regression (`exit 1`), and emits a zero-dependency single-file HTML counterexample report (`report.html`).
 
 ---
 
@@ -39,7 +41,8 @@ Open `.twoclock/demo-en/report.html` directly in any browser (zero external CDN,
 | Capability | What It Solves |
 | --- | --- |
 | **Stateful World + Fault Injection** | Tools compute responses from live in-memory JSON state (reset per trial), not brittle ordered cassettes. Inject `receipt_lost` (`mutateBeforeFault: true`), `async_pending`, `timeout`, `permission_denied`, or throw `EnvGapError`. |
-| **Standard `TargetAdapter` + `toolOverrides`** | Built-in `openai-compat` (OpenAI / DeepSeek / OpenRouter / Ollama), `anthropic`, and `custom` TS agent function adapters. Override exposed tool descriptions/schemas per target to test tool-definition changes cleanly. |
+| **Standard `TargetAdapter` + MCP & `SKILL.md`** | Built-in `openai-compat` (OpenAI / DeepSeek / OpenRouter / Ollama), `anthropic`, `custom` TS agent function, and zero-dep stdio **`mcp`** adapters. Directly diff two `SKILL.md` files (with automatic YAML frontmatter parsing) or override exposed tool schemas per target. |
+| **Production Incident Importer (`twoclock import`)** | Convert exported **Langfuse JSON**, **OpenTelemetry GenAI spans**, or **JSONL** conversation traces into PII-redacted, strongly-typed `.scenario.ts` regression guards with one command. |
 | **Two-Clock Graders (EN + ZH)** | Deterministic Clock 1 premature-promise rulepacks in both English & Chinese, `forbidToolCall`, `forbidDuplicateCall`, `requirePriorToolResult`, optional quote-grounded `llmPromiseCheck`, and Clock 2 `allowedMutationPaths` (RFC 6902 JSON Patch). |
 | **2×2 Matrix + `pass^k` + Deterministic Exit Codes** | `PASS→PASS`, `FAIL→PASS`, `PASS→FAIL` (hard veto), `FAIL→FAIL`, plus explicit `NEW_CASE`, `UNVERIFIED` (blocked by default via `strictUnverified: true`), and `ENV_GAP` buckets. Exit codes: `0` passed, `1` blocked, `2` error/budget/env gap. |
 | **Baseline Snapshot CI Workflow** | Run `twoclock run` on `main` to save `baseline.json`; on PRs run `twoclock diff --base baseline.json --candidate ...` to cut token spend in half with zero multi-branch dependency conflicts. |
@@ -64,6 +67,7 @@ This creates:
 - `twoclock run --target <id|path> [--trials 1] [--budget-usd 5] [--demo]`
 - `twoclock diff --base <id|path|baseline.json> --candidate <id|path> [--trials 3] [--budget-usd 5] [--demo]`
 - `twoclock replay <summary.json> --case <id> [--offline | --both]`
+- `twoclock import <traceFile> [--from auto|langfuse|otel|jsonl] [--out scenarios] [--lang en|zh]`
 
 ### GitHub Actions (Composite Action)
 
