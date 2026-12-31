@@ -59,13 +59,8 @@ pnpm build
 
 ---
 
-## 产品独立架构原则记录
+## 架构与数据边界
 
-| 项目 | 本产品的答案 |
-| --- | --- |
-| 核心任务与免登录路径 | 开发者在本地或 GitHub Actions 中对照验证 Agent 两版有状态回归并查看单文件双语 HTML 报告。MVP 100% 免登录、无服务端。 |
-| 身份、权限与权益 | MVP 无账号、无托管服务、无计费（不适用）。后续 V2 若提供托管证据页，独立维护工作区 ID、OIDC 映射与权益。 |
-| 共享依赖与替换 | 零 ZMZAI 内部服务依赖。外部仅按需调用用户自配的模型 API（可替换为本地 Ollama 或自定义 TS Adapter）；断网或无 Key 时 `--demo`、`replay --offline` 与已有报告正常可用，真实运行返回 `exit 2`。 |
-| 数据与迁移 | 全部场景、配置、`baseline.json`、`summary.json`、`report.html` 均为用户仓库或 CI Artifact 中的明文文件，天然可导出与迁移。 |
-| 发布、移交与停用 | 独立 Git 仓库、独立 npm 包与同仓 Composite GitHub Action（Apache-2.0），移交或停用不影响任何其他产品。 |
-| 验证和例外 | 已在清除所有外部环境变量的隔离目录中通过 `pnpm typecheck && pnpm test && pnpm build` 及 `init / run --demo / diff --demo / replay --offline` 全链路冒烟验证。无偏离原则的例外项。 |
+- **零服务端、免登录**：全部测试在本地或 GitHub Actions 中运行，产物为离线可读的单文件 HTML 报告。
+- **零隐式外部依赖**：内置有状态世界纯内存执行；仅在实跑时调用用户自配的模型 API（可替换为本机 Ollama 或自定义 TS Adapter）。断网或无 Key 时 `--demo`、`replay --offline` 与已有报告正常可用，实跑返回 `exit 2`。
+- **明文可迁移产物**：全部场景、配置、`baseline.json`、`summary.json`、`report.html` 均为仓库或 CI Artifact 中的普通文件（Apache-2.0 开源）。

@@ -143,7 +143,7 @@ jobs:
         with:
           node-version: "22"
       # Replace @v0.1.0 with a pinned commit SHA in production
-      - uses: twoclock-dev/twoclock@v0.1.0
+      - uses: Ulanxx/twoclock@v0.1.0
         with:
           base: demo-base
           candidate: demo-candidate

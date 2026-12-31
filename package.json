@@ -13,6 +13,14 @@
     "llm-testing"
   ],
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ulanxx/twoclock.git"
+  },
+  "homepage": "https://github.com/Ulanxx/twoclock#readme",
+  "bugs": {
+    "url": "https://github.com/Ulanxx/twoclock/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

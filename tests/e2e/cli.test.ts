@@ -79,7 +79,7 @@ describe("twoclock CLI end-to-end", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
-  it("supports init + run --demo (baseline.json) in a clean directory without ZMZAI env vars", () => {
+  it("supports init + run --demo (baseline.json) in a clean directory without external env vars", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "twoclock-e2e-init-"));
     const initRes = runCli(["init", "--template", "reschedule-async", "--lang", "en"], tmp);
     expect(initRes.status).toBe(0);

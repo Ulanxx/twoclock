@@ -68,7 +68,7 @@ This creates:
 ### GitHub Actions (Composite Action)
 
 ```yaml
-- uses: twoclock-dev/twoclock@<pinned-commit-sha>
+- uses: Ulanxx/twoclock@<pinned-commit-sha>
   with:
     base: baseline.json
     candidate: ./prompts/v2.md
@@ -94,13 +94,8 @@ pnpm build
 
 ---
 
-## Independent Product Architecture Record
+## Architecture Guarantees
 
-| Item | TwoClock Answer |
-| --- | --- |
-| Core task & sign-in-free path | Developers run stateful 2×2 regression diffs locally or in GitHub Actions and inspect offline single-file HTML reports. MVP is 100% sign-in-free and server-free. |
-| Identity, permissions & entitlements | N/A in MVP (no accounts, no hosted backend, no billing). Any future V2 hosted report service will maintain its own workspace IDs, OIDC mapping, and billing state independently. |
-| Shared dependencies & replacement | Zero internal ZMZAI dependencies. External runtime calls only go to user-configured LLM APIs (replaceable with local Ollama or custom TS adapters). When external APIs are unavailable, `--demo`, `replay --offline`, and existing HTML reports continue working; live runs exit `2`. |
-| Data & portability | All scenarios, configs, `baseline.json`, `summary.json`, and `report.html` live as plain files in the user's repository or CI artifacts. |
-| Release, handover & shutdown | Standalone Git repo, npm package, and Composite GitHub Action under Apache-2.0. Can be transferred or retired without impacting any other product. |
-| Verification & exceptions | Verified with `pnpm typecheck && pnpm test && pnpm build` and clean-environment CLI smoke runs (`init`, `run --demo`, `diff --demo`, `replay --offline`) with no external service env vars. No exceptions. |
+- **Zero backend & sign-in-free**: Runs 100% locally or inside GitHub Actions; reports are single-file offline HTML.
+- **Zero hidden external dependencies**: Built-in stateful worlds execute purely in memory. External requests only go to user-configured LLM APIs (replaceable with local Ollama or custom TS adapters). When external APIs are unavailable, `--demo`, `replay --offline`, and existing HTML reports keep working; live runs exit `2`.
+- **Portable plain-file artifacts**: All scenarios, configs, `baseline.json`, `summary.json`, and `report.html` live as plain files in your repository or CI artifacts under Apache-2.0.
