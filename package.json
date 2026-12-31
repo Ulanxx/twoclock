@@ -1,6 +1,6 @@
 {
   "name": "twoclock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Stateful 2x2 regression gate with Two-Clock graders for tool-calling AI agents.",
   "keywords": [
     "ai-agent",

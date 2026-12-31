@@ -111,4 +111,28 @@ describe("twoclock CLI end-to-end", () => {
 
     fs.rmSync(tmp, { recursive: true, force: true });
   });
+
+  it("executes properly when invoked via a .bin/twoclock symlink (npx simulation)", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "twoclock-e2e-bin-"));
+    const binDir = path.join(tmp, ".bin");
+    fs.mkdirSync(binDir, { recursive: true });
+    const symlinkPath = path.join(binDir, "twoclock");
+    fs.chmodSync(cliEntry, 0o755);
+    fs.symlinkSync(cliEntry, symlinkPath);
+
+    const res = spawnSync(symlinkPath, ["diff", "--demo", "--lang", "en", "--out", "out-bin"], {
+      cwd: tmp,
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH ?? "",
+        HOME: process.env.HOME ?? "",
+        NO_COLOR: "1",
+      },
+    });
+    expect(res.status).toBe(1);
+    expect(res.stdout).toContain("BLOCKED");
+    expect(fs.existsSync(path.join(tmp, "out-bin/report.html"))).toBe(true);
+
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
 });

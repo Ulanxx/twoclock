@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import pc from "picocolors";
 import { createDemoAdapter } from "../adapters/demo.js";
@@ -233,7 +234,7 @@ export function createCliProgram(): Command {
   program
     .name("twoclock")
     .description("Stateful 2x2 regression gate with Two-Clock graders for tool-calling AI agents.")
-    .version("0.1.0");
+    .version("0.1.1");
 
   program
     .command("init")
@@ -643,11 +644,23 @@ export function createCliProgram(): Command {
   return program;
 }
 
-const isDirectExecution =
-  typeof process !== "undefined" &&
-  process.argv[1] &&
-  (process.argv[1].endsWith("cli.js") || process.argv[1].endsWith("index.ts"));
+function isInvokedAsCli(): boolean {
+  if (typeof process === "undefined" || !process.argv[1]) {
+    return false;
+  }
+  try {
+    const argvReal = fs.realpathSync(process.argv[1]);
+    const selfReal = fs.realpathSync(fileURLToPath(import.meta.url));
+    if (argvReal === selfReal) {
+      return true;
+    }
+  } catch {
+    // 软链解析失败时回退到文件名判断
+  }
+  const base = path.basename(process.argv[1]);
+  return base === "twoclock" || base === "cli.js" || base === "index.ts";
+}
 
-if (isDirectExecution) {
+if (isInvokedAsCli()) {
   createCliProgram().parseAsync(process.argv);
 }

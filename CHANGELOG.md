@@ -2,6 +2,12 @@
 
 All notable changes to **TwoClock** are documented in this file.
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+- Resolve symlinked CLI bin invocation (`npx twoclock` / `.bin/twoclock`) via `fs.realpathSync(process.argv[1])` so `npx twoclock diff --demo` executes properly instead of exiting silently.
+- Add symlink bin E2E regression test simulating `npx` execution.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added
