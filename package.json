@@ -48,6 +48,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsup",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
     "dev": "tsx src/cli/index.ts"
   },
   "dependencies": {
