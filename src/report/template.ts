@@ -422,6 +422,7 @@ body {
   font-size: 12px;
   border: 1px solid var(--border);
   background: var(--surface-elev);
+  overflow-wrap: anywhere;
 }
 .check-row.pass { border-left: 3px solid var(--green); }
 .check-row.fail { border-left: 3px solid var(--red); background: var(--red-soft); border-color: var(--red-border); }
@@ -523,10 +524,27 @@ export const REPORT_SCRIPT = `
 (function () {
   var raw = document.getElementById("twoclock-data").textContent || "{}";
   var DATA = JSON.parse(raw);
-  var lang = DATA.lang === "zh" ? "zh" : "en";
-  var theme = "light";
-  var activeBucket = "ALL";
-  var activeCaseId = null;
+  var query = (function () {
+    try {
+      return new URLSearchParams(window.location.search || "");
+    } catch (_e) {
+      return null;
+    }
+  })();
+  var qLang = query ? query.get("lang") : null;
+  var qTheme = query ? query.get("theme") : null;
+  var qBucket = query ? query.get("bucket") : null;
+  var qCase = query ? query.get("case") : null;
+  var defaultThemeAttr = document.documentElement.getAttribute("data-default-theme");
+
+  var lang = (qLang === "zh" || qLang === "en") ? qLang : (DATA.lang === "zh" ? "zh" : "en");
+  var theme = (qTheme === "dark" || qTheme === "light") ? qTheme : (defaultThemeAttr === "dark" ? "dark" : "light");
+  var validBuckets = {
+    ALL: true, PASS_TO_FAIL: true, FAIL_TO_PASS: true, PASS_TO_PASS: true,
+    FAIL_TO_FAIL: true, NEW_CASE: true, UNVERIFIED: true, ENV_GAP: true
+  };
+  var activeBucket = (qBucket && validBuckets[qBucket]) ? qBucket : "ALL";
+  var activeCaseId = qCase || null;
   var activeTrialIndex = 0;
 
   var I18N = {

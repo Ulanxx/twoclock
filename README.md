@@ -2,7 +2,7 @@
 
 > **Your agent eval went from 4/8 to 6/8 — and silently broke 1 hard rule. Merge blocked.**
 
-[中文说明](README.zh-CN.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
+[Live Interactive Report](https://ulanxx.github.io/twoclock/) · [中文说明](README.zh-CN.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
 ![TwoClock dark-mode single-file HTML counterexample report](docs/assets/report-dark-en.png)
 

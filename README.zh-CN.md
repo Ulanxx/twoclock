@@ -2,7 +2,7 @@
 
 > **候选版总分从 4/8 涨到 6/8，却悄悄改坏了 1 条硬红线——门禁自动拦截合并。**
 
-[English README](README.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
+[在线交互式反例报告](https://ulanxx.github.io/twoclock/?lang=zh) · [English README](README.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
 ![TwoClock 暗色模式单文件反例报告](docs/assets/report-dark-zh.png)
 
