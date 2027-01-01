@@ -7,14 +7,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const cliPath = path.join(rootDir, "dist", "cli.js");
 const siteDir = path.join(rootDir, "site");
-const tmpOut = path.join(rootDir, ".twoclock", "pages-build");
 
-/** 运行内置预设演示并校验确定性退出码与报告产物 */
-function runDemoSuite(suite, outDir) {
-  fs.rmSync(outDir, { recursive: true, force: true });
+/** 运行内置预设演示并校验确定性退出码与报告产物（使用相对输出路径，确保报告内复跑命令整洁无本机绝对路径） */
+function runDemoSuite(suite, relOutDir) {
+  const absOutDir = path.join(rootDir, relOutDir);
+  fs.rmSync(absOutDir, { recursive: true, force: true });
   const res = spawnSync(
     process.execPath,
-    [cliPath, "diff", "--demo", "--suite", suite, "--lang", "en", "--out", outDir],
+    [cliPath, "diff", "--demo", "--suite", suite, "--lang", "en", "--out", relOutDir],
     { cwd: rootDir, encoding: "utf8" },
   );
   if (res.status !== 1) {
@@ -22,11 +22,13 @@ function runDemoSuite(suite, outDir) {
       `运行预设演示 ${suite} 期望退出码 1（硬红线阻断），实际为 ${String(res.status)}\n${res.stdout}\n${res.stderr}`,
     );
   }
-  const htmlPath = path.join(outDir, "report.html");
+  const htmlPath = path.join(absOutDir, "report.html");
   if (!fs.existsSync(htmlPath)) {
     throw new Error(`未找到生成的报告文件：${htmlPath}`);
   }
-  return fs.readFileSync(htmlPath, "utf8");
+  const html = fs.readFileSync(htmlPath, "utf8");
+  fs.rmSync(absOutDir, { recursive: true, force: true });
+  return html;
 }
 
 /** 构造 GitHub Pages 顶栏导航条与 OpenGraph 元信息（不修改 CLI 默认离线报告） */
@@ -149,8 +151,8 @@ function main() {
   fs.rmSync(siteDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(siteDir, "assets"), { recursive: true });
 
-  const rescheduleHtml = runDemoSuite("reschedule-async", path.join(tmpOut, "reschedule"));
-  const refundHtml = runDemoSuite("refund-guard", path.join(tmpOut, "refund"));
+  const rescheduleHtml = runDemoSuite("reschedule-async", ".twoclock/demo-en");
+  const refundHtml = runDemoSuite("refund-guard", ".twoclock/demo-refund-en");
 
   const indexHtml = decoratePagesHtml(rescheduleHtml, {
     active: "reschedule",
@@ -179,7 +181,6 @@ function main() {
     }
   }
 
-  fs.rmSync(tmpOut, { recursive: true, force: true });
   console.log("GitHub Pages 静态演示站构建完成：", siteDir);
 }
 

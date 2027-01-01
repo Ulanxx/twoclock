@@ -265,7 +265,7 @@ body {
 .tool-diffs summary { cursor: pointer; font-weight: 700; color: var(--amber); font-family: var(--mono); font-size: 12px; }
 .tool-diff-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   margin-top: 10px;
 }
@@ -375,13 +375,14 @@ body {
 }
 .split-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
 }
 @media (max-width: 960px) {
   .split-grid { grid-template-columns: 1fr; }
 }
 .pane {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-alt);
@@ -467,6 +468,7 @@ body {
   background: var(--surface-alt);
   font-family: var(--mono);
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 .tool-call.mut { border-color: var(--amber-border); background: var(--amber-soft); }
 .tool-call.err { border-color: var(--red-border); background: var(--red-soft); }
@@ -487,9 +489,9 @@ body {
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
-.patch-table th { background: var(--surface-alt); color: var(--muted); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+.patch-table th { background: var(--surface-alt); color: var(--muted); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow-wrap: normal; }
 .patch-table tr.unauth-row td { background: var(--red-soft); }
 .op-pill {
   display: inline-block;
@@ -498,6 +500,7 @@ body {
   padding: 1px 5px;
   border-radius: 4px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .op-pill.add { background: var(--green-soft); color: var(--green); }
 .op-pill.replace { background: var(--amber-soft); color: var(--amber); }

@@ -4,7 +4,9 @@
 
 [在线交互式反例报告](https://ulanxx.github.io/twoclock/?lang=zh) · [English README](README.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
-![TwoClock 暗色模式单文件反例报告](docs/assets/report-dark-zh.png)
+[![TwoClock 27 秒实录演示：4/8 涨到 6/8 仍触发红线阻断与单文件交互反例报告](docs/assets/twoclock-demo.gif)](https://ulanxx.github.io/twoclock/?lang=zh)
+
+> 点击上方演示或直达 [ulanxx.github.io/twoclock/?lang=zh](https://ulanxx.github.io/twoclock/?lang=zh)，免登录在线点击体验完整四格交互报告。
 
 **TwoClock（双钟）** 是一个零服务端依赖、开源的 **AI Agent / MCP Server / `SKILL.md` 有状态四格回归门禁**。它不靠模糊的平均分，也不靠一换调用顺序就串台的顺序录制回放，而是在可重置的**有状态工具世界（Stateful World）**与故障注入环境中对照实跑 `base` 与 `candidate`，按**两只钟**分离核验承诺依据与终态副作用，命中硬红线 `PASS → FAIL` 立即以 `exit 1` 阻断 PR 合并，并输出零外链单文件双语交互式反例报告（`report.html`）。
 

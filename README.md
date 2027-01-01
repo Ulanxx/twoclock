@@ -4,7 +4,9 @@
 
 [Live Interactive Report](https://ulanxx.github.io/twoclock/) · [中文说明](README.zh-CN.md) · Apache-2.0 · Node.js 22+ · `npm i -D twoclock`
 
-![TwoClock dark-mode single-file HTML counterexample report](docs/assets/report-dark-en.png)
+[![TwoClock 27-second demo: CLI gate blocking 4/8 to 6/8 regression and interactive counterexample report](docs/assets/twoclock-demo.gif)](https://ulanxx.github.io/twoclock/)
+
+> Click the demo above (or open [ulanxx.github.io/twoclock](https://ulanxx.github.io/twoclock/)) to explore the live interactive report in your browser — zero sign-in, zero backend.
 
 **TwoClock** is an open-source, zero-backend **stateful 2×2 regression gate** for tool-calling AI agents, MCP servers, and `SKILL.md` agent skills. Instead of trusting average LLM-judge scores or brittle sequential mock cassettes, TwoClock runs `base` vs `candidate` inside a resettable **Stateful World** with fault injection, checks **Two Clocks** separately, blocks pull requests on any hard-veto `PASS → FAIL` regression (`exit 1`), and emits a zero-dependency single-file HTML counterexample report (`report.html`).
 
